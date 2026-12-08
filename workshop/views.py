@@ -89,7 +89,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         Event.objects.create(order=order, author=self.request.user, kind='created', text='Замовлення прийнято')
 
     def perform_update(self, serializer):
-        obj = self.get_object()
+        obj = serializer.instance
         if obj.status == 'delivered':
             raise ValidationError({'detail': 'Видане замовлення закрите для редагування.'})
         if not is_manager(self.request.user) and set(self.request.data) - {'diagnosis', 'fault_codes'}:

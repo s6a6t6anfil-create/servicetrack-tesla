@@ -1,11 +1,13 @@
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.utils import timezone
 from rest_framework.test import APIClient
 from .models import Customer, Vehicle, Order, Event
+from .views import OrderViewSet
 
 class WorkshopTests(TestCase):
     def setUp(self):
@@ -66,6 +68,21 @@ class WorkshopTests(TestCase):
         self.order.status='delivered';self.order.save()
         self.assertEqual(self.client.patch(f'/api/orders/{self.order.pk}/',{'complaint':'Changed'}).status_code,400)
         self.assertEqual(self.client.post('/api/items/',{'order':self.order.pk,'kind':'part','name':'x','quantity':'1','unit_price':'1'}).status_code,400)
+    def test_order_update_reuses_object_from_permission_checked_lookup(self):
+        with patch.object(
+            OrderViewSet, "get_object", autospec=True, side_effect=OrderViewSet.get_object
+        ) as get_object:
+            response = self.client.patch(
+                f"/api/orders/{self.order.pk}/",
+                {"diagnosis": "Огляд підтверджено"},
+                format="json",
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.diagnosis, "Огляд підтверджено")
+        self.assertEqual(get_object.call_count, 1)
+
     def test_filter_and_invalid_query(self):
         self.assertEqual(self.client.get('/api/orders/?overdue=true').data['count'],1)
         self.assertEqual(self.client.get(f'/api/orders/?number=ST-{self.order.pk:04}').data['count'],1)
