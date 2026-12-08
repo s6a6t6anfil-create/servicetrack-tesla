@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.utils import timezone
 from rest_framework.test import APIClient
-from .models import Customer, Vehicle, Order, OrderItem, Event
+from .models import Customer, Vehicle, Order, Event
 
 class WorkshopTests(TestCase):
     def setUp(self):

@@ -1,4 +1,3 @@
-from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from .models import Customer, Vehicle, Order, OrderItem, Event
 from .services import TRANSITIONS

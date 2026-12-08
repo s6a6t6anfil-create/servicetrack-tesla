@@ -1,15 +1,14 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import render
 from django.utils import timezone
-from rest_framework import viewsets, permissions, status
-from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework import viewsets, permissions
+from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from drf_spectacular.utils import extend_schema, inline_serializer, OpenApiParameter
+from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
 from .models import Customer, Vehicle, Order, OrderItem, Event
 from .serializers import CustomerSerializer, VehicleSerializer, OrderSerializer, ItemSerializer, EventSerializer, StatusSerializer, CommentSerializer
