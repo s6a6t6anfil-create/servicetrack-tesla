@@ -1,0 +1,35 @@
+name: Container smoke test
+on:
+  pull_request:
+    branches: [practice/part-2]
+  push:
+    branches: [practice/part-2]
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HTTP_PORT: "8187"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure isolated test environment
+        run: |
+          {
+            printf 'SECRET_KEY=%s\n' "$(openssl rand -hex 40)"
+            printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)"
+            printf 'DEMO_PASSWORD=%s\n' "$(openssl rand -hex 20)"
+          } > .env
+      - name: Build, start and verify
+        run: |
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 150
+          sh deploy/smoke-test.sh
+      - name: Show service status and stop
+        if: always()
+        run: |
+          docker compose ps
+          docker compose down --volumes

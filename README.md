@@ -11,6 +11,10 @@ git clone --branch v1.0.0 https://github.com/s6a6t6anfil-create/servicetrack-tes
 cd servicetrack-tesla
 ```
 
+## Контейнери та навчальне демо
+
+[Docker Compose, налаштування й Render](deploy/README.md).
+
 ## Локальний запуск
 Python 3.12, Node.js 22+ потрібен лише для тестів JavaScript.
 
