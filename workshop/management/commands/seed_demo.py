@@ -10,16 +10,25 @@ from workshop.models import Customer, Vehicle, Order, OrderItem, Event
 
 class Command(BaseCommand):
     help = 'Create fictional demo data on an empty database; password from DEMO_PASSWORD.'
+    def add_arguments(self, parser):
+        parser.add_argument('--if-empty', action='store_true', help='Skip a populated demo database.')
+        parser.add_argument('--no-admin-site', action='store_true', help='Use an app-only manager account.')
+
     @transaction.atomic
     def handle(self, *args, **options):
         password = os.environ.get('DEMO_PASSWORD')
         if not password or len(password) < 12:
             raise CommandError('Set DEMO_PASSWORD (at least 12 characters).')
         if Customer.objects.exists() or get_user_model().objects.exists():
+            if options['if_empty']:
+                self.stdout.write('Demo database already populated.')
+                return
             raise CommandError('Demo seed requires an empty database; existing data were preserved.')
         manager_group, _ = Group.objects.get_or_create(name='Адміністратор')
         mechanic_group, _ = Group.objects.get_or_create(name='Механік')
-        manager = get_user_model().objects.create_superuser('admin', 'admin@example.invalid', password)
+        users = get_user_model().objects
+        create_manager = users.create_user if options['no_admin_site'] else users.create_superuser
+        manager = create_manager('admin', 'admin@example.invalid', password)
         manager.groups.add(manager_group)
         mechanic = get_user_model().objects.create_user('mechanic', password=password)
         mechanic.groups.add(mechanic_group)

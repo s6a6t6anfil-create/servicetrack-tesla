@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!requirements-container.txt
+!manage.py
+!config/
+!config/**
+!workshop/
+!workshop/**
+!static/
+!static/**
+!templates/
+!templates/**
+!deploy/
+!deploy/start.sh
+**/__pycache__
+**/*.pyc
