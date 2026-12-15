@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "ServiceTrack Tesla — local customer directory",
+    "description": "Run as a collection against a fresh, seeded local ServiceTrack database. Set DEMO_PASSWORD in a private local environment. Optional HTTP_PORT (8187) and DEMO_USER (mechanic). The app exposes customers instead of a public list of login accounts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "HTTP_PORT", "value": "8187"},
+    {"key": "DEMO_USER", "value": "mechanic"}
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const port = String(pm.variables.get('HTTP_PORT'));",
+          "if (!/^[1-9][0-9]{0,4}$/.test(port) || Number(port) > 65535) throw new Error('Invalid HTTP_PORT');",
+          "if (!pm.environment.get('DEMO_PASSWORD')) throw new Error('Set DEMO_PASSWORD in the local environment');"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Fetch Django login form and CSRF cookie",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:{{HTTP_PORT}}/accounts/login/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login form contains a CSRF token', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const token = pm.response.text().match(/name=\"csrfmiddlewaretoken\" value=\"([a-zA-Z0-9]+)\"/);",
+              "  pm.expect(token).to.not.equal(null);",
+              "  pm.variables.set('csrfToken', token[1]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in to the local demo",
+      "protocolProfileBehavior": {"followRedirects": false},
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:{{HTTP_PORT}}/accounts/login/",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {"key": "csrfmiddlewaretoken", "value": "{{csrfToken}}"},
+            {"key": "username", "value": "{{DEMO_USER}}"},
+            {"key": "password", "value": "{{DEMO_PASSWORD}}"}
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Django redirects to the home page', function () {",
+              "  pm.response.to.have.status(302);",
+              "  pm.expect(pm.response.headers.get('Location')).to.equal('/');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/customers/",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:{{HTTP_PORT}}/api/customers/",
+        "header": [{"key": "Accept", "value": "application/json"}]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test('JSON contains a page of demo customers', function () {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "  const page = pm.response.json();",
+              "  pm.expect(page.count).to.be.a('number').above(0);",
+              "  pm.expect(page.results).to.be.an('array').that.is.not.empty;",
+              "  pm.expect(page.results.length).to.be.at.most(page.count);",
+              "  for (const customer of page.results) {",
+              "    pm.expect(customer.id).to.be.a('number');",
+              "    pm.expect(customer.name).to.be.a('string').that.is.not.empty;",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

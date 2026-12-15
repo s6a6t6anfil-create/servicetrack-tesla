@@ -42,9 +42,9 @@ if os.getenv("TRUST_PROXY_HTTPS") == "1":
 
 STATIC_URL = "/static/"
 MIDDLEWARE = [
-    base.MIDDLEWARE[0],
+    *base.MIDDLEWARE[:2],
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    *base.MIDDLEWARE[1:],
+    *base.MIDDLEWARE[2:],
 ]
 STORAGES = {
     **global_settings.STORAGES,
