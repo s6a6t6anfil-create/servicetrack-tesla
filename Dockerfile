@@ -17,8 +17,8 @@ COPY config ./config
 COPY workshop ./workshop
 COPY static ./static
 COPY templates ./templates
-COPY --chmod=755 deploy/start.sh ./deploy/start.sh
+COPY deploy/start.sh ./deploy/start.sh
 
 USER servicetrack
 EXPOSE 8000
-CMD ["./deploy/start.sh"]
+CMD ["sh", "./deploy/start.sh"]

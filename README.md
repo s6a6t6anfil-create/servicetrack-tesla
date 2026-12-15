@@ -13,6 +13,8 @@ cd servicetrack-tesla
 
 ## Контейнери та навчальне демо
 
+[Частина 2. Перевірки ПЗ №23–26 у гілці practice/part-2](docs/part2-testing.md).
+
 [Docker Compose, налаштування й Render](deploy/README.md).
 
 ## Локальний запуск
