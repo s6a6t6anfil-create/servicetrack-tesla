@@ -40,3 +40,22 @@ REST_FRAMEWORK = {'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authenticat
 SPECTACULAR_SETTINGS = {'TITLE': 'ServiceTrack Tesla API', 'VERSION': '0.1.0', 'DESCRIPTION': 'API для однієї незалежної майстерні Tesla. Сесійна автентифікація та CSRF.'}
 # Documentation-only enrichment: filters, CSRF, error responses and verified examples.
 SPECTACULAR_SETTINGS['POSTPROCESSING_HOOKS'] = ['drf_spectacular.hooks.postprocess_schema_enums', 'workshop.schema.document_api']
+
+MIDDLEWARE.insert(0, 'config.request_log.RequestLogMiddleware')
+REST_FRAMEWORK['EXCEPTION_HANDLER'] = 'config.request_log.api_exception_handler'
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {'json': {'()': 'config.request_log.JsonFormatter'}},
+    'handlers': {
+        'null': {'class': 'logging.NullHandler'},
+        'http': {'class': 'config.request_log.ConsoleHandler', 'formatter': 'json'},
+        'exceptions': {'class': 'config.request_log.DjangoErrorHandler'},
+    },
+    'loggers': {
+        'servicetrack.http': {'handlers': ['http'], 'level': 'INFO', 'propagate': False},
+        'django.request': {'handlers': ['exceptions'], 'level': 'ERROR', 'propagate': False},
+        # runserver would otherwise echo the full request line, including query parameters.
+        'django.server': {'handlers': ['null'], 'propagate': False},
+    },
+}
